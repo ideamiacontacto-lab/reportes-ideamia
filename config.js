@@ -45,7 +45,6 @@ window.IDEAMIA_CONFIG = {
   // Responsables. La clave (slug) se usa en el link: ?resp=orne
   RESPONSABLES: {
     orne: { nombre: "Orne", rol: "Social Media" },
-    rama: { nombre: "Rama", rol: "Social Media" },
     ale:  { nombre: "Ale",  rol: "Community Manager" }
   },
 
@@ -57,9 +56,9 @@ window.IDEAMIA_CONFIG = {
     { slug: "gabriel-varisco",   nombre: "Gabriel Varisco",   sm: "orne" , cm: "ale" },
     { slug: "tritato",           nombre: "Tritato",           sm: "orne" , cm: "ale", canal: true },
     { slug: "vice-burger",       nombre: "Vice Burger",       sm: "orne" , cm: "ale", canal: true },
-    { slug: "quality-tienda",    nombre: "Quality Tienda",    sm: "rama" , cm: "ale", canal: true },
-    { slug: "quality-mayorista", nombre: "Quality Mayorista", sm: "rama" , cm: "ale", canal: true },
-    { slug: "dyb",               nombre: "DyB",               sm: "rama" , cm: "ale" },
-    { slug: "1talquecocina",     nombre: "1talquecocina",     sm: "rama" , cm: "ale", canal: true }
+    { slug: "quality-tienda",    nombre: "Quality Tienda",    sm: "" , cm: "ale", canal: true },
+    { slug: "quality-mayorista", nombre: "Quality Mayorista", sm: "" , cm: "ale", canal: true },
+    { slug: "dyb",               nombre: "DyB",               sm: "" , cm: "ale" },
+    { slug: "1talquecocina",     nombre: "1talquecocina",     sm: "" , cm: "ale", canal: true }
   ]
 };

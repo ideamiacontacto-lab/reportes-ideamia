@@ -152,14 +152,14 @@
     const cells=[]; // para resumen
     let h=`<thead><tr><th>Marca</th>${weeks.map(w=>`<th>Semana ${w.label}<br><span style="font-weight:400;letter-spacing:0;text-transform:none">SM · CM</span></th>`).join("")}<th>Mensual</th></tr></thead><tbody>`;
     for(const m of C.MARCAS){
-      const resp=C.RESPONSABLES[m.sm]?.nombre||m.sm, respCM=C.RESPONSABLES[U.cmDe(m)]?.nombre||"CM";
+      const resp=C.RESPONSABLES[m.sm]?.nombre||m.sm||"sin SM", respCM=C.RESPONSABLES[U.cmDe(m)]?.nombre||"CM";
       h+=`<tr><td><span class="bn">${esc(m.nombre)}</span><span class="br">SM ${esc(resp)} · CM ${esc(respCM)}</span></td>`;
       for(const w of weeks){
-        const a=status("sm",m.slug,w.id), b=status("cm",m.slug,w.id);
-        cells.push({tipo:"sm",m,per:w,st:a},{tipo:"cm",m,per:w,st:b});
+        const a=m.sm?status("sm",m.slug,w.id):{s:"na"}, b=status("cm",m.slug,w.id);
+        if(m.sm) cells.push({tipo:"sm",m,per:w,st:a}); cells.push({tipo:"cm",m,per:w,st:b});
         h+=`<td><div class="cell"><span class="chip ${a.s}" data-open="sm|${m.slug}|${w.id}" title="Social Media · ${resp}">SM ${LABEL[a.s]}</span><span class="chip ${b.s}" data-open="cm|${m.slug}|${w.id}" title="Community Manager · ${respCM}">CM ${LABEL[b.s]}</span></div></td>`;
       }
-      const mm=status("mensual",m.slug,month); cells.push({tipo:"mensual",m,per:U.monthFromId(month),st:mm});
+      const mm=m.sm?status("mensual",m.slug,month):{s:"na"}; if(m.sm) cells.push({tipo:"mensual",m,per:U.monthFromId(month),st:mm});
       h+=`<td><span class="chip ${mm.s}" data-open="mensual|${m.slug}|${month}">MES ${LABEL[mm.s]}</span></td></tr>`;
     }
     $("#grid").innerHTML=h+"</tbody>";
