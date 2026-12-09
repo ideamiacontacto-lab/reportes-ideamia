@@ -31,6 +31,7 @@
   .chip.late{background:rgba(255,180,84,.12);border-color:rgba(255,180,84,.45);color:var(--warn);cursor:pointer}
   .chip.miss{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.45);color:var(--bad)}
   .chip.wait{border-style:dashed}
+  .chip small.hr{display:block;font-size:10.5px;font-weight:500;letter-spacing:0;opacity:.85;margin-top:1px}.chip:has(small.hr){flex-direction:column;gap:0;line-height:1.15}
   .chip.na{opacity:.45;border-style:dotted}
   .chip.wait{color:var(--muted);border-color:var(--border2);opacity:.85}
   .chip:hover.ok,.chip:hover.late{filter:brightness(1.15)}
@@ -146,6 +147,11 @@
     return { s:"miss", deadline };
   }
   const LABEL={ok:"✓",late:"✓ tarde",miss:"falta",wait:"en plazo",na:"·"};
+  // 9/12/2026 (pedido de Joaquín): cada reporte cargado muestra el día y la hora en que se cargó
+  const DSEM=["dom","lun","mar","mié","jue","vie","sáb"];
+  const hora=d=>`${DSEM[d.getDay()]} ${U.pad(d.getDate())}/${U.pad(d.getMonth()+1)} ${U.pad(d.getHours())}:${U.pad(d.getMinutes())}`;
+  const cuando=st=>{ if(!st.r||!st.r.enviado_en||(st.r.datos&&st.r.datos.importado)) return ""; const d=new Date(st.r.enviado_en); return isNaN(d)?"":`<small class="hr">${hora(d)}</small>`; };
+  const tip=(st,base)=>{ const d=st.r&&new Date(st.r.enviado_en); return base+(d&&!isNaN(d)?` · cargado el ${hora(d)}`:"")+(st.deadline&&!isNaN(st.deadline)?` · vence ${hora(st.deadline)}`:""); };
 
   function render(){
     const weeks=U.weeksInMonth(month);
@@ -157,10 +163,10 @@
       for(const w of weeks){
         const a=m.sm?status("sm",m.slug,w.id):{s:"na"}, b=status("cm",m.slug,w.id);
         if(m.sm) cells.push({tipo:"sm",m,per:w,st:a}); cells.push({tipo:"cm",m,per:w,st:b});
-        h+=`<td><div class="cell"><span class="chip ${a.s}" data-open="sm|${m.slug}|${w.id}" title="Social Media · ${resp}">SM ${LABEL[a.s]}</span><span class="chip ${b.s}" data-open="cm|${m.slug}|${w.id}" title="Community Manager · ${respCM}">CM ${LABEL[b.s]}</span></div></td>`;
+        h+=`<td><div class="cell"><span class="chip ${a.s}" data-open="sm|${m.slug}|${w.id}" title="${esc(tip(a,"Social Media · "+resp))}">SM ${LABEL[a.s]}${cuando(a)}</span><span class="chip ${b.s}" data-open="cm|${m.slug}|${w.id}" title="${esc(tip(b,"Community Manager · "+respCM))}">CM ${LABEL[b.s]}${cuando(b)}</span></div></td>`;
       }
       const mm=m.sm?status("mensual",m.slug,month):{s:"na"}; if(m.sm) cells.push({tipo:"mensual",m,per:U.monthFromId(month),st:mm});
-      h+=`<td><span class="chip ${mm.s}" data-open="mensual|${m.slug}|${month}">MES ${LABEL[mm.s]}</span></td></tr>`;
+      h+=`<td><span class="chip ${mm.s}" data-open="mensual|${m.slug}|${month}" title="${esc(tip(mm,"Mensual · "+resp))}">MES ${LABEL[mm.s]}${cuando(mm)}</span></td></tr>`;
     }
     $("#grid").innerHTML=h+"</tbody>";
     renderPeriodicos();
@@ -173,7 +179,7 @@
     if(!box){ box=document.createElement("div"); box.id="periodicos"; box.style.marginTop="24px"; $(".grid-wrap").after(box); }
     const list=reports.filter(r=>r.tipo==="periodico").sort((a,b)=>(b.enviado_en||"").localeCompare(a.enviado_en||""));
     if(!list.length){ box.innerHTML=""; return; }
-    box.innerHTML=`<div class="card"><h2 style="margin-bottom:10px">Reportes trimestrales, semestrales y anuales</h2><table class="t"><thead><tr><th>Marca</th><th>Período</th><th>Cargó</th><th>Enviado</th><th></th></tr></thead><tbody>${list.map(r=>{ const sent=new Date(r.enviado_en); const key=`periodico|${r.marca_slug}|${r.periodo_id}`; return `<tr><td><b>${esc(r.marca)}</b></td><td>${esc(r.periodo_label)}</td><td>${esc(r.responsable)}</td><td class="muted">${isNaN(sent)?"":sent.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"2-digit"})}</td><td style="white-space:nowrap"><span class="chip ok" data-open="${key}">Detalle</span> <a class="btn sm" href="presentacion.html?marca=${encodeURIComponent(r.marca_slug)}&periodo=${encodeURIComponent(r.periodo_id)}" target="_blank">Presentación</a></td></tr>`; }).join("")}</tbody></table></div>`;
+    box.innerHTML=`<div class="card"><h2 style="margin-bottom:10px">Reportes trimestrales, semestrales y anuales</h2><table class="t"><thead><tr><th>Marca</th><th>Período</th><th>Cargó</th><th>Enviado</th><th></th></tr></thead><tbody>${list.map(r=>{ const sent=new Date(r.enviado_en); const key=`periodico|${r.marca_slug}|${r.periodo_id}`; return `<tr><td><b>${esc(r.marca)}</b></td><td>${esc(r.periodo_label)}</td><td>${esc(r.responsable)}</td><td class="muted">${isNaN(sent)?"":hora(sent)}</td><td style="white-space:nowrap"><span class="chip ok" data-open="${key}">Detalle</span> <a class="btn sm" href="presentacion.html?marca=${encodeURIComponent(r.marca_slug)}&periodo=${encodeURIComponent(r.periodo_id)}" target="_blank">Presentación</a></td></tr>`; }).join("")}</tbody></table></div>`;
     box.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openDetail(el.dataset.open)));
   }
   function renderSummary(cells){
